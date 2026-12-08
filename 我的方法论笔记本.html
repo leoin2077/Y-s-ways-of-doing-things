@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的方法论笔记本</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    background:#f5f3ee; color:#2b2d42; line-height:1.6;
+  }
+  .container { max-width:860px; margin:0 auto; padding:0 20px; }
+
+  /* ===== 顶部 ===== */
+  header {
+    background:linear-gradient(135deg,#2b2d42 0%,#3d405b 100%);
+    color:#fff; padding:36px 0 28px;
+  }
+  header h1 { font-size:26px; letter-spacing:1px; }
+  header .sub { opacity:.75; font-size:14px; margin:6px 0 18px; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; }
+  button {
+    border:none; cursor:pointer; border-radius:10px;
+    padding:10px 16px; font-size:14px; font-family:inherit;
+    transition:.15s;
+  }
+  button:hover { transform:translateY(-1px); }
+  button.primary { background:#2a9d8f; color:#fff; font-weight:600; }
+  button.primary:hover { background:#238578; }
+  button.ghost { background:rgba(255,255,255,.15); color:#fff; }
+  button.ghost:hover { background:rgba(255,255,255,.28); }
+  button.plain { background:#e9e5dc; color:#2b2d42; }
+  button.plain:hover { background:#ddd8cb; }
+
+  /* ===== 工具栏 ===== */
+  .toolbar { margin:26px 0 14px; }
+  #search {
+    width:100%; padding:12px 16px; font-size:15px; font-family:inherit;
+    border:1.5px solid #d8d3c6; border-radius:12px; background:#fff; outline:none;
+  }
+  #search:focus { border-color:#2a9d8f; }
+
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+  .chip {
+    padding:6px 14px; border-radius:999px; font-size:13px;
+    background:#e9e5dc; color:#555;
+  }
+  .chip.active { background:#2b2d42; color:#fff; }
+
+  .stats { font-size:13px; color:#8a8778; margin:6px 0 18px; }
+
+  /* ===== 卡片 ===== */
+  .list { display:flex; flex-direction:column; gap:14px; padding-bottom:30px; }
+  .card {
+    background:#fff; border-radius:14px; padding:20px 22px;
+    box-shadow:0 2px 8px rgba(0,0,0,.05); transition:.15s;
+    border-left:4px solid #2a9d8f;
+  }
+  .card:hover { box-shadow:0 6px 18px rgba(0,0,0,.09); }
+  .card-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .card h3 { font-size:17px; flex:1; }
+  .badge {
+    font-size:12px; padding:3px 10px; border-radius:999px; color:#fff;
+  }
+  .date { font-size:12px; color:#9a968a; }
+  .content {
+    margin-top:10px; font-size:14.5px; color:#444; white-space:pre-wrap;
+    display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .card.expanded .content {
+    display:block; -webkit-line-clamp:unset; max-height:none;
+  }
+  .tags { margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; }
+  .tag { font-size:12px; color:#2a9d8f; background:#e6f4f2; padding:2px 9px; border-radius:6px; }
+  .card-foot { margin-top:12px; display:flex; gap:8px; align-items:center; }
+  .link-btn {
+    background:none; padding:4px 8px; font-size:13px; border-radius:6px;
+  }
+  .link-btn:hover { background:#f0ede4; }
+  .expand-btn { margin-left:auto; }
+
+  .empty {
+    text-align:center; color:#9a968a; padding:60px 20px; font-size:15px;
+  }
+
+  /* ===== 弹窗 ===== */
+  .modal {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.45);
+    align-items:center; justify-content:center; padding:20px; z-index:50;
+  }
+  .modal.show { display:flex; }
+  .modal-box {
+    background:#fff; border-radius:16px; padding:26px; width:100%; max-width:560px;
+    max-height:90vh; overflow-y:auto;
+  }
+  .modal-box h3 { margin-bottom:16px; font-size:18px; }
+  .modal-box input, .modal-box textarea {
+    width:100%; padding:11px 14px; font-size:14.5px; font-family:inherit;
+    border:1.5px solid #d8d3c6; border-radius:10px; margin-bottom:12px; outline:none; resize:vertical;
+  }
+  .modal-box input:focus, .modal-box textarea:focus { border-color:#2a9d8f; }
+  .modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
+
+  /* ===== 提示条 ===== */
+  .toast {
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
+    background:#2b2d42; color:#fff; padding:11px 22px; border-radius:10px;
+    font-size:14px; opacity:0; transition:.25s; z-index:99; pointer-events:none;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  footer { text-align:center; font-size:12.5px; color:#9a968a; padding:18px 20px 30px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>🧠 我的方法论笔记本</h1>
+    <p class="sub">每一条思考，都有迹可循 —— 记录在这里，就再也不会弄丢</p>
+    <div class="actions">
+      <button class="primary" onclick="openModal()">＋ 记录新思考</button>
+      <button class="ghost" onclick="document.getElementById('syncModal').classList.add('show')">☁️ 云端同步</button>
+      <button class="ghost" onclick="manualSync()">🔄 立即同步</button>
+      <button class="ghost" onclick="exportJSON()">导出备份</button>
+      <button class="ghost" onclick="exportMD()">导出 Markdown</button>
+      <button class="ghost" onclick="document.getElementById('importFile').click()">导入备份</button>
+      <input type="file" id="importFile" accept=".json" hidden onchange="importJSON(this)">
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="toolbar">
+    <input id="search" placeholder="🔍 搜索标题、内容、标签…" oninput="state.query=this.value; render()">
+  </div>
+  <div id="chips" class="chips"></div>
+  <div id="stats" class="stats"></div>
+  <div id="list" class="list"></div>
+  <div id="empty" class="empty"></div>
+</main>
+
+<footer>
+  <span id="syncStatus">☁️ 未连接云端</span><br>
+  💡 配置 GitHub Gist 云端同步后，手机和电脑的笔记自动互通；数据同时保存在当前浏览器中。
+</footer>
+
+<!-- 云端同步设置弹窗 -->
+<div id="syncModal" class="modal">
+  <div class="modal-box">
+    <h3>☁️ 云端同步设置（GitHub Gist）</h3>
+    <input id="gToken" type="password" placeholder="GitHub Personal Access Token（以 ghp_ 开头）">
+    <input id="gId" placeholder="Gist ID（首次留空，点「创建云端笔记」自动生成）">
+    <p style="font-size:13px;color:#666;margin:4px 0 12px;line-height:1.9">
+      <b>首次使用只需 3 步：</b><br>
+      1️⃣ 打开 <b>github.com → 右上头像 → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</b>，勾选 <b>gist</b> 权限，生成后复制（形如 ghp_xxxx）。<br>
+      2️⃣ 把 Token 粘贴到上方第一栏。<br>
+      3️⃣ 点「创建云端笔记」，系统会自动建好一个 Gist 并填入 Gist ID。<br>
+      之后在<b>其他设备（手机/另一台电脑）</b>打开本网页，同样粘贴 Token、把 Gist ID 填进第二栏，点「保存并连接」即可同步。<br>
+      <span style="color:#c0392b">⚠️ Token 仅保存在当前浏览器，请勿把网页发给他人，否则 Token 会泄露。</span>
+    </p>
+    <div class="modal-actions">
+      <button class="plain" onclick="closeSyncModal()">关闭</button>
+      <button class="plain" onclick="createGist()">创建云端笔记</button>
+      <button class="primary" onclick="saveSync()">保存并连接</button>
+    </div>
+  </div>
+</div>
+
+<!-- 编辑弹窗 -->
+<div id="modal" class="modal">
+  <div class="modal-box">
+    <h3 id="modalHeading">记录新思考</h3>
+    <input id="fTitle" placeholder="标题（必填），如：『先完成再完美』的复盘">
+    <input id="fCategory" placeholder="分类，如：工作方法 / 学习 / 人际 / 人生感悟">
+    <input id="fTags" placeholder="标签（逗号分隔），如：时间管理,复盘">
+    <textarea id="fContent" rows="8" placeholder="把你的思考、方法论完整写下来…"></textarea>
+    <div class="modal-actions">
+      <button class="plain" onclick="closeModal()">取消</button>
+      <button class="primary" onclick="saveNote()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY = 'methodology_notes_v1';
+const SYNC_KEY = 'methodology_sync_v1';
+const GIST_FILE = 'my-methodology-notes.json';
+const PALETTE = ['#2a9d8f','#e07a5f','#5a67d8','#8064a2','#c08a2e','#3d8bfd','#d64577','#4e9a51'];
+const nowStr = () => { const d=new Date(); return `${fmt(d.getTime())} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+function setSyncStatus(text){ $('syncStatus').textContent = '☁️ ' + text; }
+function fmt(t){ const d=new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+let data = [];
+let state = { filter:'全部', query:'' };
+let editId = null;
+let expandedId = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const catColor = c => PALETTE[[...c].reduce((a,ch)=>a+ch.charCodeAt(0),0) % PALETTE.length];
+
+function load(){
+  try { data = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ data = []; }
+  if(!localStorage.getItem(KEY)){
+    data = [
+      { id:'demo1', title:'示例：先完成，再完美', category:'工作方法',
+        tags:['效率'], content:'一件事如果等到「准备完美」才动手，往往永远开不了头。\n先做出 60 分的初稿，再在迭代中补到 90 分。\n—— 点右上角「＋ 记录新思考」，把你的第一条方法论写进来吧。',
+        createdAt:Date.now()-86400000*2, updatedAt:Date.now()-86400000*2 },
+      { id:'demo2', title:'示例：每周五下班前 10 分钟复盘', category:'学习',
+        tags:['复盘','习惯'], content:'固定时间、固定动作，比靠记忆靠谱得多。\n这两条是示例，点卡片上的「删除」即可去掉。',
+        createdAt:Date.now()-86400000, updatedAt:Date.now()-86400000 }
+    ];
+    save();
+  }
+}
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(data));
+  // 已配置云端则自动同步（防抖 2 秒）
+  clearTimeout(window.__syncTimer);
+  if(localStorage.getItem(SYNC_KEY)){
+    window.__syncTimer = setTimeout(()=>manualSync(true), 2000);
+  }
+}
+
+function render(){
+  const q = state.query.trim().toLowerCase();
+  let items = data.slice().sort((a,b)=>b.updatedAt-a.updatedAt);
+  if(state.filter!=='全部') items = items.filter(n=>n.category===state.filter);
+  if(q) items = items.filter(n => (n.title+' '+n.content+' '+n.tags.join(' ')+' '+n.category).toLowerCase().includes(q));
+
+  // 分类 chips
+  const cats = [...new Set(data.map(n=>n.category).filter(Boolean))].sort();
+  $('chips').innerHTML = ['全部',...cats].map(c=>
+    `<button class="chip ${c===state.filter?'active':''}" onclick="state.filter='${esc(c).replace(/'/g,"\\'")}';render()">${esc(c)}</button>`
+  ).join('');
+
+  $('stats').textContent = `共 ${data.length} 条思考 · ${cats.length} 个分类`;
+
+  // 列表
+  $('empty').style.display = items.length ? 'none' : 'block';
+  $('empty').textContent = items.length ? '' : (data.length ? '没有匹配的结果，换个关键词试试' : '还没有任何记录，点右上角「＋ 记录新思考」写下第一条吧');
+
+  $('list').innerHTML = items.map(n=>`
+    <div class="card ${n.id===expandedId?'expanded':''}">
+      <div class="card-head">
+        <h3>${esc(n.title)}</h3>
+        ${n.category?`<span class="badge" style="background:${catColor(n.category)}">${esc(n.category)}</span>`:''}
+        <span class="date">${fmt(n.updatedAt)}</span>
+      </div>
+      <div class="content">${esc(n.content)}</div>
+      ${n.tags.length?`<div class="tags">${n.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>`:''}
+      <div class="card-foot">
+        <button class="link-btn" onclick="openModal('${n.id}')">✏️ 编辑</button>
+        <button class="link-btn" style="color:#c0392b" onclick="delNote('${n.id}')">🗑 删除</button>
+        <button class="link-btn expand-btn" onclick="expandedId = expandedId==='${n.id}'?null:'${n.id}';render()">${n.id===expandedId?'收起 ▲':'展开全文 ▼'}</button>
+      </div>
+    </div>`).join('');
+}
+
+function openModal(id){
+  editId = id || null;
+  const n = id ? data.find(x=>x.id===id) : null;
+  $('modalHeading').textContent = n ? '编辑思考' : '记录新思考';
+  $('fTitle').value = n ? n.title : '';
+  $('fCategory').value = n ? n.category : '';
+  $('fTags').value = n ? n.tags.join(',') : '';
+  $('fContent').value = n ? n.content : '';
+  $('modal').classList.add('show');
+  $('fTitle').focus();
+}
+function closeModal(){ $('modal').classList.remove('show'); editId=null; }
+
+function saveNote(){
+  const title = $('fTitle').value.trim();
+  if(!title){ toast('请先写一个标题'); return; }
+  const obj = {
+    title,
+    category: $('fCategory').value.trim(),
+    tags: $('fTags').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),
+    content: $('fContent').value.trim(),
+    updatedAt: Date.now()
+  };
+  if(editId){
+    const n = data.find(x=>x.id===editId);
+    Object.assign(n, obj);
+    toast('已更新');
+  } else {
+    obj.id = 'n' + Date.now() + Math.floor(Math.random()*1000);
+    obj.createdAt = Date.now();
+    data.unshift(obj);
+    toast('已保存，这条思考再也不会弄丢了 ✅');
+  }
+  save(); closeModal(); render();
+}
+
+function delNote(id){
+  if(!confirm('确定删除这条思考吗？删除前建议先导出备份。')) return;
+  data = data.filter(n=>n.id!==id);
+  save(); render(); toast('已删除');
+}
+
+/* ===== GitHub Gist 云端同步 ===== */
+function getSync(){
+  try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch(e){ return {}; }
+}
+function closeSyncModal(){ $('syncModal').classList.remove('show'); }
+function openSyncModal(){
+  const s = getSync();
+  $('gToken').value = s.token || '';
+  $('gId').value = s.gistId || '';
+  $('syncModal').classList.add('show');
+}
+
+async function ghRequest(url, method, body, token){
+  const opt = { method, headers: { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' } };
+  if(body) opt.body = JSON.stringify(body);
+  const r = await fetch(url, opt);
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function readGist(){
+  const s = getSync();
+  if(!s.token || !s.gistId) throw new Error('未配置');
+  const gist = await ghRequest(`https://api.github.com/gists/${s.gistId}`, 'GET', null, s.token);
+  const file = gist.files[GIST_FILE];
+  return file ? JSON.parse(file.content) : [];
+}
+async function writeGist(){
+  const s = getSync();
+  await ghRequest(`https://api.github.com/gists/${s.gistId}`, 'PATCH',
+    { files: { [GIST_FILE]: { content: JSON.stringify(data) } } }, s.token);
+}
+
+function mergeNotes(remote){
+  // 以 id 为键，取双方 updatedAt 更新者
+  const map = new Map(data.map(n=>[n.id, n]));
+  let pulled = 0;
+  (remote||[]).forEach(rn => {
+    if(!rn || !rn.id || !rn.title) return;
+    const old = map.get(rn.id);
+    if(!old || (rn.updatedAt||0) > (old.updatedAt||0)){ map.set(rn.id, rn); pulled++; }
+  });
+  data = [...map.values()];
+  save(); render();
+  return pulled;
+}
+
+async function manualSync(silent){
+  const s = getSync();
+  if(!s.token || !s.gistId){ if(!silent){ openSyncModal(); } return; }
+  try {
+    setSyncStatus('正在同步…');
+    const remote = await readGist();
+    const pulled = mergeNotes(remote);      // 先合并远端进来
+    await writeGist();                      // 再把合并结果整体回传（两端一致）
+    setSyncStatus(`已同步 · ${nowStr()}（拉取 ${pulled} 条更新）`);
+    if(!silent) toast('☁️ 云端同步完成');
+  } catch(e){
+    setSyncStatus('同步失败：' + e.message + '（稍后自动重试）');
+    if(!silent) toast('☁️ 同步失败，请检查 Token 和网络');
+  }
+}
+
+async function saveSync(){
+  const token = $('gToken').value.trim();
+  let gistId = $('gId').value.trim();
+  if(!token){ toast('请先粘贴 Token'); return; }
+  localStorage.setItem(SYNC_KEY, JSON.stringify({ token, gistId }));
+  if(gistId){
+    closeSyncModal();
+    toast('已保存，正在连接云端…');
+    manualSync();
+  } else {
+    toast('请先点「创建云端笔记」');
+  }
+}
+
+async function createGist(){
+  const token = $('gToken').value.trim();
+  if(!token){ toast('请先粘贴 Token'); return; }
+  try {
+    const gist = await ghRequest('https://api.github.com/gists', 'POST', {
+      description: '我的方法论笔记本（自动同步，请勿手动编辑）',
+      public: false,
+      files: { [GIST_FILE]: { content: JSON.stringify(data) } }
+    }, token);
+    localStorage.setItem(SYNC_KEY, JSON.stringify({ token, gistId: gist.id }));
+    $('gId').value = gist.id;
+    closeSyncModal();
+    setSyncStatus(`已同步 · ${nowStr()}`);
+    toast('☁️ 云端笔记已创建！在其他设备粘贴 Token 和这个 Gist ID 即可：' + gist.id);
+  } catch(e){ toast('创建失败：' + e.message); }
+}
+
+/* ===== 导入导出 ===== */
+function download(filename, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text],{type}));
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function exportJSON(){
+  download(`方法论备份_${fmt(Date.now())}.json`, JSON.stringify(data,null,2), 'application/json');
+  toast('已导出 JSON 备份');
+}
+function exportMD(){
+  const md = ['# 我的方法论笔记本', `导出时间：${fmt(Date.now())}`, ''];
+  data.slice().sort((a,b)=>a.createdAt-b.createdAt).forEach(n=>{
+    md.push(`## ${n.title}`,
+      `- 分类：${n.category||'未分类'}　标签：${n.tags.join('、')||'无'}　记录于：${fmt(n.createdAt)}`,
+      '', n.content, '');
+  });
+  download(`方法论全集_${fmt(Date.now())}.md`, md.join('\n'), 'text/markdown');
+  toast('已导出 Markdown（可直接贴进 Word）');
+}
+function importJSON(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const arr = JSON.parse(e.target.result);
+      if(!Array.isArray(arr)) throw 0;
+      const map = new Map(data.map(n=>[n.id,n]));
+      arr.forEach(n => n && n.title && map.set(n.id || ('n'+Date.now()+Math.random()), n));
+      data = [...map.values()];
+      save(); render();
+      toast(`导入完成，现在共 ${data.length} 条`);
+    } catch(err){ toast('导入失败：文件格式不对'); }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+let toastTimer;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape'){ closeModal(); closeSyncModal(); } });
+$('modal').addEventListener('click', e => { if(e.target===$('modal')) closeModal(); });
+$('syncModal').addEventListener('click', e => { if(e.target===$('syncModal')) closeSyncModal(); });
+
+load();
+render();
+if(getSync().token && getSync().gistId){
+  setSyncStatus('已连接云端，正在拉取…');
+  manualSync(true);
+}
+</script>
+</body>
+</html>
